@@ -69,6 +69,14 @@ def _check_shape(text):
         raise ValueError("entry must not have leading or trailing white space")
 
 
+def _check_no_repeats(text):
+    # A tight one-liner never stutters: no word twice in a row.
+    words = text.split()
+    for previous, current in zip(words, words[1:]):
+        if previous.strip(".,") == current.strip(".,"):
+            raise ValueError("entry repeats the word %r consecutively" % current)
+
+
 def validate(text):
     """Enforce every gate rule; return the text unchanged when it passes."""
     _check_is_text(text)
@@ -76,11 +84,13 @@ def validate(text):
     _check_words(text)
     _check_single_line(text)
     _check_shape(text)
+    _check_no_repeats(text)
     return text
 
 
 def write_entry(text, path=OUTPUT_PATH):
     """Write the validated entry with no trailing newline."""
+    validate(text)
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
